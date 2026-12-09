@@ -260,6 +260,12 @@ Every path below exists; keep this list in step with `src/` when adding modules.
     included (`expandsAnyShape`)
   - `svgLayout.js` - SVG layout, viewBox and zoom-transform application
 - `src/rendering/` - Rendering system. These modules draw; they do not dispatch:
+  - `cursorLabel.js` - The pointer's frequency, to one decimal place in Hz, on
+    a white plate up and to the right of the pointer, flipping away from the
+    right and top edges so it never leaves the gram. It exists for grams taller
+    than the screen, which push the readout column out of sight. Takes no
+    pointer events and is `aria-hidden`: the readout column is the accessible
+    reading
   - `regionOverlay.js` - The region-zoom rubber band, the dashed outline of the
     view it will produce, the dimmed surround and the live span readout. Draws
     only; the geometry arrives already clamped

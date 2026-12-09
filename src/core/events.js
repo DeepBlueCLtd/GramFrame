@@ -8,6 +8,7 @@ import { screenToDataWithZoom, acceptsOffImageDrag, unboundedDataCoords } from '
 import { hasActiveDrag, cancelActiveDrag } from '../modes/shared/BaseDragHandler.js'
 import { dispatch } from './state.js'
 import { updateUniversalCursorReadouts } from '../components/MainUI.js'
+import { showCursorLabel, hideCursorLabel } from '../rendering/cursorLabel.js'
 import { setFocusedInstance } from './FocusManager.js'
 import { zoomAtImagePoint, pixelDeltaToNormalizedPan, panByNormalized, isZoomedIn } from './viewport.js'
 import { isPlaying, isPlayerActive, seekFromTimeAxisClick } from '../player/playerView.js'
@@ -192,10 +193,10 @@ function handleMouseMove(instance, event) {
       freq: dataCoords.freq,
       time: dataCoords.time
     }
-    
-    // Update universal cursor readouts (time/freq LEDs) regardless of mode
+
+    // The readouts, and the label beside the pointer for when they are off-screen
     updateUniversalCursorReadouts(instance, dataCoords)
-    
+    showCursorLabel(instance.ui.svg, state, state.cursorPosition)
     // Delegate to current mode for mode-specific handling
     if (instance.currentMode && typeof instance.currentMode.handleMouseMove === 'function') {
       instance.currentMode.handleMouseMove(event, dataCoords)
@@ -204,6 +205,7 @@ function handleMouseMove(instance, event) {
     // Clear cursor position if outside image bounds: there is no reading to
     // show for a pointer that is not over the gram.
     state.cursorPosition = null
+    hideCursorLabel(instance.ui.svg)
 
     // A pan already under way keeps following the pointer out there, though —
     // it is moving the view, not measuring anything (see `acceptsOffImageDrag`).
@@ -218,7 +220,6 @@ function handleMouseMove(instance, event) {
   // add/remove/restyle — re-renders through FeatureRenderer itself, so the
   // full SVG teardown/rebuild this used to do per mousemove was pure waste.
 
-  // Notify listeners of cursor position change
   dispatch(instance, { frame: true })
 }
 
@@ -355,15 +356,14 @@ function handleMouseLeave(instance) {
   // SVG, resuming buttonless when it re-entered (H2).
   cancelActiveDrag(instance)
 
-  // Clear cursor position
+  // Clear cursor position, and the label that follows it
   instance.state.cursorPosition = null
+  hideCursorLabel(instance.ui.svg)
 
-  // Delegate to current mode
   if (instance.currentMode && typeof instance.currentMode.handleMouseLeave === 'function') {
     instance.currentMode.handleMouseLeave()
   }
 
-  // Notify listeners
   dispatch(instance, { frame: true })
 }
 
