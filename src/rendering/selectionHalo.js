@@ -16,8 +16,9 @@
  * Pin sets are the exception to the halo. A harmonic or sideband set is a row
  * of lines that can sit a few pixels apart, and a rim on every one of them
  * merged a dense set into a solid block that hid the gram beneath it. A
- * selected set is drawn **brighter** instead — its own lines and symbols in a
- * lighter tint of their colour, fully opaque — so it stands out at exactly the
+ * selected set is drawn in a **deeper shade** instead — its own lines and
+ * symbols in a darker shade of their colour, fully opaque — so it stands out at
+ * exactly the
  * width it already had.
  *
  * Labels are treated differently, and deliberately: a white glow behind a white
@@ -71,26 +72,28 @@ const HALO_COLOR = 'rgba(255, 255, 255, 0.6)'
 const HALO_GROWTH = 2
 
 /**
- * Class on each element of a selected pin set that was brightened in place.
+ * Class on each element of a selected pin set that was deepened in place.
  * @type {string}
  */
-const BRIGHTENED_CLASS = 'gram-frame-selected-pin'
+const DEEPENED_CLASS = 'gram-frame-selected-pin'
 
 /**
- * How far a selected pin set's colour moves toward white: 0 is unchanged, 1 is
- * white. Every palette colour is a fully saturated hue, already as bright as it
- * can be in its own hue, so lightening is the only way to make it brighter.
- * Half way keeps the hue recognisable — a red set reads as pale red, not pink
- * or white — while separating it clearly from an unselected twin.
+ * How far a selected pin set's colour moves toward black: 0 is unchanged, 1 is
+ * black. Deeper rather than lighter because the grams analysts measure are
+ * often grey: a pale tint (tried first, half way to white) all but vanished
+ * against a light grey gram. Two fifths keeps the hue recognisable — red reads
+ * as dark red, yellow as olive — while separating it clearly from an
+ * unselected twin. The catch runs the other way: over a black area of a gram a
+ * deeper line has less contrast than the full colour did.
  * @type {number}
  */
-const BRIGHTEN_TOWARD_WHITE = 0.5
+const DEEPEN_TOWARD_BLACK = 0.4
 
 /**
- * Selection types drawn brighter rather than haloed.
+ * Selection types drawn deeper rather than haloed.
  * @type {ReadonlySet<string>}
  */
-const BRIGHTENED_TYPES = new Set(['harmonicSet', 'sidebandSet'])
+const DEEPENED_TYPES = new Set(['harmonicSet', 'sidebandSet'])
 
 /**
  * The attribute each family of feature stamps its id on.
@@ -135,8 +138,8 @@ export function applySelectionHalo(instance) {
       targets.add(target)
     }
   })
-  const brighten = BRIGHTENED_TYPES.has(selection.selectedType || '')
-  targets.forEach(target => decorate(group, target, brighten))
+  const deepenSet = DEEPENED_TYPES.has(selection.selectedType || '')
+  targets.forEach(target => decorate(group, target, deepenSet))
 }
 
 /**
@@ -163,25 +166,25 @@ function clearSelectionHalo(group) {
   group.querySelectorAll(`.${SELECTED_LABEL_CLASS}`).forEach(label => {
     label.classList.remove(SELECTED_LABEL_CLASS)
   })
-  group.querySelectorAll(`.${BRIGHTENED_CLASS}`).forEach(restoreInk)
+  group.querySelectorAll(`.${DEEPENED_CLASS}`).forEach(restoreInk)
 }
 
 /**
  * Mark one of a selected feature's elements: invert its labels, then halo the
- * rest — or, for a pin set, brighten it in place.
+ * rest — or, for a pin set, deepen it in place.
  * @param {SVGGElement} group - The overlay group
  * @param {Element} target - A top-level element belonging to the feature
- * @param {boolean} brighten - Brighten in place rather than halo
+ * @param {boolean} deepenSet - Deepen in place rather than halo
  * @returns {void}
  */
-function decorate(group, target, brighten) {
+function decorate(group, target, deepenSet) {
   plates(target).forEach(plate => plate.classList.add(SELECTED_LABEL_CLASS))
 
-  if (brighten) {
+  if (deepenSet) {
     if (!target.classList.contains('gram-frame-label-plated')) {
       [target, ...Array.from(target.querySelectorAll('*'))]
         .filter(element => !element.closest('.gram-frame-label-plated'))
-        .forEach(brightenInk)
+        .forEach(deepenInk)
     }
     return
   }
@@ -260,20 +263,20 @@ function recolour(element) {
 }
 
 /**
- * Draw one element of a selected pin set brighter: its stroke and fill in a
- * lighter tint, fully opaque. The original values are kept on the element so
+ * Draw one element of a selected pin set deeper: its stroke and fill in a
+ * darker shade, fully opaque. The original values are kept on the element so
  * {@link restoreInk} can put them back when the selection moves on without
  * the overlay being redrawn.
  * @param {Element} element - The element
  * @returns {void}
  */
-function brightenInk(element) {
+function deepenInk(element) {
   let changed = false
   for (const name of ['stroke', 'fill']) {
-    const lighter = lighten(element.getAttribute(name))
-    if (lighter) {
+    const deeper = deepen(element.getAttribute(name))
+    if (deeper) {
       element.setAttribute(`data-gf-${name}`, /** @type {string} */ (element.getAttribute(name)))
-      element.setAttribute(name, lighter)
+      element.setAttribute(name, deeper)
       changed = true
     }
   }
@@ -285,12 +288,12 @@ function brightenInk(element) {
     element.setAttribute('data-gf-opacity', opacity)
   }
   element.setAttribute('opacity', '1')
-  element.classList.add(BRIGHTENED_CLASS)
+  element.classList.add(DEEPENED_CLASS)
 }
 
 /**
- * Undo {@link brightenInk}.
- * @param {Element} element - A brightened element
+ * Undo {@link deepenInk}.
+ * @param {Element} element - A deepened element
  * @returns {void}
  */
 function restoreInk(element) {
@@ -303,16 +306,16 @@ function restoreInk(element) {
       element.removeAttribute('opacity')
     }
   }
-  element.classList.remove(BRIGHTENED_CLASS)
+  element.classList.remove(DEEPENED_CLASS)
 }
 
 /**
- * A colour moved {@link BRIGHTEN_TOWARD_WHITE} of the way to white, or null
+ * A colour moved {@link DEEPEN_TOWARD_BLACK} of the way to black, or null
  * for anything that is not a hex colour (`none`, a gradient, a keyword).
  * @param {string|null} colour - `#rgb` or `#rrggbb`
- * @returns {string|null} The lighter colour as `#rrggbb`, or null
+ * @returns {string|null} The deeper colour as `#rrggbb`, or null
  */
-export function lighten(colour) {
+export function deepen(colour) {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour || '')
   if (!match) {
     return null
@@ -322,7 +325,7 @@ export function lighten(colour) {
     : match[1]
   return '#' + [0, 2, 4].map(at => {
     const channel = parseInt(hex.slice(at, at + 2), 16)
-    const mixed = Math.round(channel + (255 - channel) * BRIGHTEN_TOWARD_WHITE)
+    const mixed = Math.round(channel * (1 - DEEPEN_TOWARD_BLACK))
     return mixed.toString(16).padStart(2, '0')
   }).join('')
 }
