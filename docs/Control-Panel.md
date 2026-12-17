@@ -179,9 +179,11 @@ exist; a pulse has faded by the time the eye arrives.
 Pin sets are the other exception. A harmonic or sideband set is a row of
 lines that can sit a few pixels apart, and a rim on every one of them (even the
 one-pixel rim issue #349 left) merged a dense set into a solid block that hid
-the gram beneath it. A selected set is drawn **brighter** instead: its lines and
-symbols take a tint of their own colour half way to white, fully opaque, at the
-width they already had.
+the gram beneath it. A selected set is drawn in a **deeper shade** instead: its
+lines and symbols take a shade of their own colour two fifths of the way to
+black, fully opaque, at the width they already had. A pale tint (half way to
+white) was tried first and all but vanished on a light grey gram; the trade is
+that a deeper line has less contrast over the black areas of a gram.
 
 Labels are the exception, deliberately: a white glow behind a white plate says
 nothing, so a selected feature's plate is **inverted** instead — the same

@@ -280,8 +280,9 @@ Every path below exists; keep this list in step with `src/` when adding modules.
     default is the image as it loaded
   - `selectionHalo.js` - What a selected feature looks like on the gram: a
     marker's own geometry redrawn beneath itself, wider and in translucent
-    white; a harmonic or sideband set drawn brighter in place (half way to
-    white, fully opaque, no wider, so a dense set does not merge into a block);
+    white; a harmonic or sideband set drawn in a deeper shade in place
+    (two fifths of the way to black, fully opaque, no wider, so a dense set does
+    not merge into a block, and it stays visible on a light grey gram);
     plus the inverted label plate its table row also gets. A pass over the finished
     overlay, so selection costs a few elements rather than a re-render
   - `markerGlyph.js` - What an analysis marker is drawn as: the crosshair, or the

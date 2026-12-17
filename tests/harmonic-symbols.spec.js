@@ -84,7 +84,7 @@ test.describe('US1: Symbols on harmonic pins', () => {
     await gramFramePage.page.mouse.move(svgBox.x + 320, svgBox.y + 120, { steps: 5 })
     await gramFramePage.page.mouse.up()
     await gramFramePage.waitForHarmonicSetCount(1)
-    // A new set is selected, and a selected set is drawn brighter; its own
+    // A new set is selected, and a selected set is drawn deeper; its own
     // colour is what an unselected set shows.
     await gramFramePage.page.evaluate(() => {
       // @ts-ignore - test-only global
