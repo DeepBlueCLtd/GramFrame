@@ -176,6 +176,13 @@ marker and badly on a tall pin set; dimming every other feature is unmissable
 but destroys the comparison between features, which is usually why several
 exist; a pulse has faded by the time the eye arrives.
 
+Pin sets are the other exception. A harmonic or sideband set is a row of
+lines that can sit a few pixels apart, and a rim on every one of them (even the
+one-pixel rim issue #349 left) merged a dense set into a solid block that hid
+the gram beneath it. A selected set is drawn **brighter** instead: its lines and
+symbols take a tint of their own colour half way to white, fully opaque, at the
+width they already had.
+
 Labels are the exception, deliberately: a white glow behind a white plate says
 nothing, so a selected feature's plate is **inverted** instead — the same
 reversal its table row performs. That applies to a pin set's number labels as

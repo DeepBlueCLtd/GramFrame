@@ -83,15 +83,30 @@ test.describe('The selected feature is marked on the gram', () => {
     expect(await inks(plated)).toEqual({ plate: 'rgb(255, 255, 255)', text: 'rgb(0, 0, 0)' })
   })
 
-  test('a whole pin set is haloed, not just one of its pins', async ({ gramFramePage }) => {
+  test('a whole pin set is drawn brighter, with no rim to widen it', async ({ gramFramePage }) => {
     await gramFramePage.clickMode('Harmonics')
     await gramFramePage.addHarmonicSet(30, 3)
     await gramFramePage.waitForHarmonicSetCount(1)
 
-    // Creating a set selects it, and every drawn member takes the halo: one
-    // haloed pin among forty would read as a member marker, not a set marker.
+    // Creating a set selects it. Every drawn member is brightened in place: one
+    // bright pin among forty would read as a member marker, not a set marker.
+    // No halo copy is drawn, so a dense set keeps the width it had and the
+    // gram between its lines stays visible.
     const page = gramFramePage.page
-    expect(await page.locator(HALO).count()).toBeGreaterThan(1)
+    const lines = page.locator('.gram-frame-harmonic-line')
+    const count = await lines.count()
+    expect(count).toBeGreaterThan(1)
+    await expect(page.locator(HALO)).toHaveCount(0)
+    await expect(page.locator('.gram-frame-harmonic-line.gram-frame-selected-pin')).toHaveCount(count)
+
+    const ink = () => lines.first().evaluate(el => ({
+      stroke: el.getAttribute('stroke'),
+      width: el.getAttribute('stroke-width'),
+      opacity: el.getAttribute('opacity')
+    }))
+    const selected = await ink()
+    expect(selected.width).toBe('2')
+    expect(selected.opacity).toBe('1')
 
     // Its number labels invert too, the same way a marker's single label does.
     const plates = page.locator('.gram-frame-selected-label')
@@ -100,7 +115,13 @@ test.describe('The selected feature is marked on the gram', () => {
       .evaluate(el => getComputedStyle(el).fill)).toBe('rgb(13, 14, 24)')
 
     await page.locator('.gram-frame-harmonics-persistent-container tbody tr').first().click()
-    await expect(page.locator(HALO)).toHaveCount(0)
+    await expect(page.locator('.gram-frame-selected-pin')).toHaveCount(0)
     await expect(plates).toHaveCount(0)
+
+    // Deselected, it goes back to its own colour at its own opacity.
+    const restored = await ink()
+    expect(restored.opacity).toBe('0.9')
+    expect(restored.stroke).not.toBe(selected.stroke)
+    expect(restored.width).toBe('2')
   })
 })

@@ -320,6 +320,12 @@ test.describe('US5: Pin-less sets draw mini-pins', () => {
   test('mini-pins are a fixed short height in the set\'s own colour', async ({ gramFramePage }) => {
     await gramFramePage.setPinToggle(false)
     const setId = await gramFramePage.addHarmonicSet(ANCHOR_TIME, SPACING)
+    // A new set is selected, and a selected set is drawn brighter; its own
+    // colour is what an unselected set shows.
+    await gramFramePage.page.evaluate(() => {
+      // @ts-ignore - test-only global
+      window.GramFrame.__test__getInstances()[0].interaction.clearSelection()
+    })
 
     const state = await gramFramePage.getState()
     const set = state.harmonics.harmonicSets.find((s) => s.id === setId)
