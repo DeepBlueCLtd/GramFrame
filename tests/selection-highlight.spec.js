@@ -83,13 +83,13 @@ test.describe('The selected feature is marked on the gram', () => {
     expect(await inks(plated)).toEqual({ plate: 'rgb(255, 255, 255)', text: 'rgb(0, 0, 0)' })
   })
 
-  test('a whole pin set is drawn brighter, with no rim to widen it', async ({ gramFramePage }) => {
+  test('a whole pin set is drawn in a deeper shade, with no rim to widen it', async ({ gramFramePage }) => {
     await gramFramePage.clickMode('Harmonics')
     await gramFramePage.addHarmonicSet(30, 3)
     await gramFramePage.waitForHarmonicSetCount(1)
 
-    // Creating a set selects it. Every drawn member is brightened in place: one
-    // bright pin among forty would read as a member marker, not a set marker.
+    // Creating a set selects it. Every drawn member is deepened in place: one
+    // dark pin among forty would read as a member marker, not a set marker.
     // No halo copy is drawn, so a dense set keeps the width it had and the
     // gram between its lines stays visible.
     const page = gramFramePage.page
